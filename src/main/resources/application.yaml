@@ -1,0 +1,41 @@
+# Configuração do Servidor
+server:
+  port: 8099
+
+# Configurações da Aplicação
+app:
+  kpi:
+    processing:
+      # Agendamento do Job de processamento de KPIs.
+      # Formato: segundo minuto hora dia-do-mês mês dia-da-semana
+      # Ex: "0 0 1 * * ?" -> Todo dia à 1h da manhã.
+      cron: 0 */1 * * * ? #"0 0 1 * * ?"
+
+# Configuração do DataSource Principal (usado pelo JPA)
+spring:
+  config:
+    # Senhas locais ficam fora do git: copie application-secrets.example.yaml para application-secrets.yaml.
+    # Variáveis de ambiente com o mesmo nome têm precedência.
+    import: optional:classpath:application-secrets.yaml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orion_analytics
+    username: postgres
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: Analytics-HikariCP
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# Configuração do DataSource Secundário (usado pelo JdbcTemplate)
+transactional-datasource:
+  url: jdbc:postgresql://localhost:5432/orion_payments
+  username: postgres
+  password: ${TRANSACTIONAL_DB_PASSWORD}
+  hikari:
+    pool-name: Transactional-HikariCP
